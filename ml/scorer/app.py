@@ -118,6 +118,7 @@ class ChurnScorer:
         r.delete("atrisk:sessions")  # sole writer; in-memory session state starts empty
         consumer = Consumer({"bootstrap.servers": KAFKA_BOOTSTRAP_SERVERS, "group.id": CONSUMER_GROUP,
                              "auto.offset.reset": "latest", "enable.auto.commit": True,
+                             "auto.commit.interval.ms": 500,
                              "client.id": "ml-scorer"})
         producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP_SERVERS, "client.id": "ml-scorer",
                              **PRODUCER_DEFAULTS})

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1180" width="1920" height="1180" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C2410C"/></marker>
+    <style>
+      .box{fill:#FFFFFF;stroke:#CBD5E1;stroke-width:2}
+      .tag{fill:#0F766E}
+      .tagt{fill:#FFFFFF;font-size:18px;font-weight:700}
+      .h{fill:#14181C;font-size:25px;font-weight:700}
+      .t{fill:#475569;font-size:20px}
+      .m{fill:#0F766E;font-size:19px;font-weight:600}
+      .f{stroke:#334155;stroke-width:3;fill:none;marker-end:url(#a)}
+      .c{stroke:#C2410C;stroke-width:3;fill:none;stroke-dasharray:9 7;marker-end:url(#o)}
+      .l{fill:#334155;font-size:18px}
+      .lc{fill:#C2410C;font-size:18px;font-weight:600}
+    </style>
+  </defs>
+  <rect width="1920" height="1180" fill="#F7F8F5"/>
+  <text x="60" y="66" font-size="38" font-weight="700" fill="#14181C">StreamPulse architecture</text>
+  <text x="60" y="102" class="t">Live data moves from left to right. Dashed orange lines are fixes sent back to the players.</text>
+
+  <!-- L1 -->
+  <rect class="box" x="60" y="240" width="260" height="420" rx="14"/>
+  <rect class="tag" x="80" y="260" width="44" height="30" rx="7"/><text class="tagt" x="90" y="281">L1</text>
+  <text class="h" x="80" y="328">Event simulator</text>
+  <text class="t" x="80" y="364">Python</text>
+  <text class="t" x="80" y="404">10,000 viewers</text>
+  <text class="t" x="80" y="432">(50,000 in a 5x surge)</text>
+  <text class="t" x="80" y="476">Sends player health</text>
+  <text class="t" x="80" y="504">and user activity</text>
+  <text class="t" x="80" y="572">Listens for fixes and</text>
+  <text class="t" x="80" y="600">changes the bitrate</text>
+  <text class="t" x="80" y="628">or CDN server</text>
+
+  <!-- L2 -->
+  <rect class="box" x="420" y="200" width="310" height="500" rx="14"/>
+  <rect class="tag" x="440" y="220" width="44" height="30" rx="7"/><text class="tagt" x="450" y="241">L2</text>
+  <text class="h" x="440" y="288">Apache Kafka</text>
+  <text class="t" x="440" y="322">3 brokers (KRaft mode)</text>
+  <text class="t" x="440" y="350">3 copies of every event</text>
+  <line x1="440" y1="374" x2="710" y2="374" stroke="#E2E8F0" stroke-width="2"/>
+  <text class="t" x="440" y="408">Topics</text>
+  <text class="m" x="440" y="442">player_heartbeat</text>
+  <text class="m" x="440" y="476">engagement_event</text>
+  <text class="m" x="440" y="510">qoe_alerts</text>
+  <text class="m" x="440" y="544">player_actions</text>
+  <text class="m" x="440" y="578">cdn_commands</text>
+  <text class="m" x="440" y="612">dead_letter</text>
+  <text class="t" x="440" y="662">No loss if 1 broker stops</text>
+
+  <!-- L6 -->
+  <rect class="box" x="850" y="200" width="320" height="220" rx="14"/>
+  <rect class="tag" x="870" y="220" width="44" height="30" rx="7"/><text class="tagt" x="880" y="241">L6</text>
+  <text class="h" x="870" y="288">AI scorer</text>
+  <text class="t" x="870" y="322">LightGBM: who may leave?</text>
+  <text class="t" x="870" y="350">ALS + re-rank: what next?</text>
+  <text class="t" x="870" y="390">Models are trained offline</text>
+
+  <!-- L3 -->
+  <rect class="box" x="850" y="480" width="320" height="220" rx="14"/>
+  <rect class="tag" x="870" y="500" width="44" height="30" rx="7"/><text class="tagt" x="880" y="521">L3</text>
+  <text class="h" x="870" y="568">Spark streaming</text>
+  <text class="t" x="870" y="602">1-minute windows per city,</text>
+  <text class="t" x="870" y="630">CDN server and title</text>
+  <text class="t" x="870" y="670">Raises buffering alerts</text>
+
+  <!-- L5 -->
+  <rect class="box" x="1290" y="200" width="240" height="500" rx="14"/>
+  <rect class="tag" x="1310" y="220" width="44" height="30" rx="7"/><text class="tagt" x="1320" y="241">L5</text>
+  <text class="h" x="1310" y="288">Redis hot store</text>
+  <text class="t" x="1310" y="330">Live quality numbers</text>
+  <text class="t" x="1310" y="366">Open alerts</text>
+  <text class="t" x="1310" y="402">At-risk viewers</text>
+  <text class="t" x="1310" y="438">Recommendations</text>
+  <text class="t" x="1310" y="474">System metrics</text>
+  <line x1="1310" y1="520" x2="1510" y2="520" stroke="#E2E8F0" stroke-width="2"/>
+  <text class="t" x="1310" y="558">Pub/Sub pushes each</text>
+  <text class="t" x="1310" y="586">update right away</text>
+
+  <!-- L7 -->
+  <rect class="box" x="1630" y="200" width="240" height="200" rx="14"/>
+  <rect class="tag" x="1650" y="220" width="44" height="30" rx="7"/><text class="tagt" x="1660" y="241">L7</text>
+  <text class="h" x="1650" y="288">FastAPI backend</text>
+  <text class="t" x="1650" y="326">REST + WebSocket</text>
+  <text class="t" x="1650" y="362">Sends traffic switch</text>
+  <rect class="box" x="1630" y="480" width="240" height="220" rx="14"/>
+  <rect class="tag" x="1650" y="500" width="44" height="30" rx="7"/><text class="tagt" x="1660" y="521">L7</text>
+  <text class="h" x="1650" y="568">React web app</text>
+  <text class="t" x="1650" y="606">Control room</text>
+  <text class="t" x="1650" y="636">Viewer app</text>
+  <text class="t" x="1650" y="666">Daily reports</text>
+
+  <!-- Bottom row -->
+  <rect class="box" x="60" y="830" width="260" height="170" rx="14"/>
+  <text class="h" x="80" y="876">Saarthi portal</text>
+  <text class="t" x="80" y="912">Live telemetry,</text>
+  <text class="t" x="80" y="940">every 10 seconds</text>
+
+  <rect class="box" x="420" y="830" width="310" height="170" rx="14"/>
+  <text class="h" x="440" y="876">Ops service</text>
+  <text class="t" x="440" y="912">Events/s, lag and delay</text>
+  <text class="t" x="440" y="940">from Kafka and Redis</text>
+
+  <rect class="box" x="850" y="830" width="320" height="170" rx="14"/>
+  <rect class="tag" x="870" y="848" width="44" height="30" rx="7"/><text class="tagt" x="880" y="869">L5</text>
+  <text class="h" x="870" y="912">Bronze files (Parquet)</text>
+  <text class="t" x="870" y="948">All raw events, plus a</text>
+  <text class="t" x="870" y="976">folder for bad rows</text>
+
+  <rect class="box" x="1290" y="830" width="240" height="170" rx="14"/>
+  <rect class="tag" x="1310" y="848" width="44" height="30" rx="7"/><text class="tagt" x="1320" y="869">L4</text>
+  <text class="h" x="1310" y="912">Spark batch</text>
+  <text class="t" x="1310" y="948">Cleans data (Silver)</text>
+  <text class="t" x="1310" y="976">8 quality checks</text>
+
+  <rect class="box" x="1630" y="830" width="240" height="170" rx="14"/>
+  <rect class="tag" x="1650" y="848" width="44" height="30" rx="7"/><text class="tagt" x="1660" y="869">L4</text>
+  <text class="h" x="1650" y="912">Gold tables</text>
+  <text class="t" x="1650" y="948">Daily watch time</text>
+  <text class="t" x="1650" y="976">Daily CDN quality</text>
+
+  <!-- Flows -->
+  <path class="f" d="M320 380H416"/><text class="l" x="338" y="368">events</text>
+  <path class="c" d="M420 590H324"/><text class="lc" x="350" y="578">fixes</text>
+  <path class="f" d="M730 280H846"/><text class="l" x="758" y="268">events</text>
+  <path class="c" d="M850 370H734"/><text class="lc" x="737" y="358">lower bitrate</text>
+  <path class="f" d="M730 560H846"/><text class="l" x="758" y="548">events</text>
+  <path class="f" d="M850 650H734"/><text class="l" x="764" y="638">alerts</text>
+  <path class="f" d="M1170 310H1286"/><text class="l" x="1200" y="298">scores</text>
+  <path class="f" d="M1170 590H1286"/><text class="l" x="1190" y="578">live stats</text>
+  <path class="f" d="M1530 300H1626"/><text class="l" x="1556" y="288">push</text>
+  <path class="f" d="M1750 400V476"/><text class="l" x="1762" y="445">WebSocket</text>
+  <path class="c" d="M1750 200V156H575V196"/><text class="lc" x="1010" y="145">move traffic to a healthy CDN server</text>
+  <path class="f" d="M1010 700V826"/><text class="l" x="1022" y="770">every raw event</text>
+  <path class="f" d="M1170 915H1286"/>
+  <path class="f" d="M1530 915H1626"/>
+  <path class="f" d="M1870 915H1896V300H1874"/>
+  <path class="f" d="M575 700V826"/><text class="l" x="587" y="770">metrics</text>
+  <path class="f" d="M420 915H324"/>
+
+  <!-- Footer -->
+  <line x1="60" y1="1052" x2="1870" y2="1052" stroke="#CBD5E1" stroke-width="2"/>
+  <path class="f" d="M60 1100H130"/><text class="t" x="146" y="1107">Live data</text>
+  <path class="c" d="M270 1100H340"/><text class="t" x="356" y="1107">Fix sent back</text>
+  <text class="t" x="560" y="1107">Everything runs in Docker Compose on one laptop.</text>
+</svg>

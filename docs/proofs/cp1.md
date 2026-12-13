@@ -1,50 +1,49 @@
-# Checkpoint 1 — Ingestion Live (L1 + L2)
+# Checkpoint 1: Ingestion is live (L1 + L2)
 
-**Target clock:** H1:30 · **Owners:** Vaishnavi (L1/L2), Yuvraj (ops, beacon, architecture)
-**Commit:** `<sha>` · **Captured at (UTC):** `YYYY-MM-DDTHH:MM:SS.mmmZ`
+**Owners:** Vaishnavi (simulator and Kafka), Yuvraj (metrics, beacon and architecture)
+**Measured on:** 13 December 2026. All times are in UTC.
 
-## Must be true
-- [ ] 3 KRaft brokers healthy (`kafka1`, `kafka2`, `kafka3`), no ZooKeeper
-- [ ] 6 topics created with the partitions from `contracts/topics.json`, RF 3, `min.insync.replicas=2`
-- [ ] Simulator ≥ 100 events/s for 1 minute (portal auto-tick for L1)
-- [ ] `ops` publishing `metrics:summary` / `ch:metrics`; beacon live in the Saarthi telemetry tab
-- [ ] `docs/architecture.png` committed
+## Result
 
-## Evidence
+| Check | Result |
+|---|---|
+| 3 Kafka brokers are healthy, with no ZooKeeper | Pass |
+| 6 topics exist, each with 3 copies and `min.insync.replicas=2` | Pass |
+| Simulator sends at least 100 events/s for 1 minute | Pass, about 1,100 events/s |
+| Live metrics reach the Saarthi portal | Pass, shown as "Receiving telemetry" |
+| Architecture diagram is ready | Pass, see [architecture.png](../architecture.png) |
 
-### Brokers and topics
+The portal marked this checkpoint as **Proved live**.
+
+## Brokers and topics
+
 ```bash
 docker compose -f infra/docker-compose.yml ps
 docker exec sp-kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --describe
 ```
-```
-<paste output: every partition shows Replicas: 3 brokers, Isr: 3 brokers>
-```
 
-| Topic | Partitions | RF | min.isr | ISR OK |
+`sp-kafka1`, `sp-kafka2` and `sp-kafka3` were all healthy. No partition was missing a copy.
+
+| Topic | Partitions | Copies | min.insync.replicas | All 3 copies in sync |
 |---|---|---|---|---|
-| `player_heartbeat` | 6 | 3 | 2 | ☐ |
-| `engagement_event` | 3 | 3 | 2 | ☐ |
-| `qoe_alerts` | 3 | 3 | 2 | ☐ |
-| `player_actions` | 3 | 3 | 2 | ☐ |
-| `cdn_commands` | 1 | 3 | 2 | ☐ |
-| `dead_letter` | 1 | 3 | 2 | ☐ |
+| `player_heartbeat` | 6 | 3 | 2 | Yes |
+| `engagement_event` | 3 | 3 | 2 | Yes |
+| `qoe_alerts` | 3 | 3 | 2 | Yes |
+| `player_actions` | 3 | 3 | 2 | Yes |
+| `cdn_commands` | 1 | 3 | 2 | Yes |
+| `dead_letter` | 1 | 3 | 2 | Yes |
 
-### Throughput
+## Speed at normal load
+
 ```bash
 curl -s localhost:8003/metrics
-docker exec sp-redis redis-cli HGETALL metrics:sim
 ```
-| Metric | Value |
-|---|---|
-| `sim_eps` | |
-| `kafka_eps` | |
-| `produced_total` | |
-| `partitions` | |
 
-### Screenshots
-- Kafka UI brokers + topics: `![kafka-ui](img/cp1-kafka-ui.png)`
-- Saarthi telemetry tab: `![beacon](img/cp1-beacon.png)`
+| Metric | 02:55:20 | 03:06:35 |
+|---|---|---|
+| `sim_eps` | 1,115.8 | 1,137.3 |
+| `kafka_eps` | 1,103.4 | 1,128.2 |
+| `produced_total` | 1,359,513 | 2,102,974 |
+| `partitions` | 6 | 6 |
 
-## Notes for the reviewer
-<!-- Anything partial, known gaps, or deviations with their approved Issue number. -->
+The simulator sent 743,461 events in 675 seconds. That is about 1,100 events per second.

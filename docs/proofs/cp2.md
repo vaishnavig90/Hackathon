@@ -1,44 +1,62 @@
-# Checkpoint 2 — Stream ETL + Hot Store (L3 + L5)
+# Checkpoint 2: Events reach the hot store (L3 + L5)
 
-**Target clock:** H3:30 · **Owners:** Surabhi (L3/L5), Atharv (ALS), Rohit (NOC tiles)
-**Commit:** `<sha>` · **Captured at (UTC):** `YYYY-MM-DDTHH:MM:SS.mmmZ`
+**Owners:** Surabhi (Spark and Redis), Atharv (recommendations), Rohit (control room)
+**Measured on:** 13 December 2026, 03:55 UTC, at 5x load
 
-## Must be true
-- [ ] `q_qoe_cdn_city` and `q_viewers_content` running with separate checkpoints
-- [ ] `snap:qoe:cdn`, `snap:qoe:city`, `snap:viewers:content` refresh every ~2 s
-- [ ] `ch:qoe` pushes reach the NOC over `WS /ws/noc` (no polling)
-- [ ] ALS top-50 in Redis for active users, including `rec:U-00001`
-- [ ] Churn model trained offline (`data/models/churn-lgbm-v1.txt`)
+## Result
 
-## Evidence
+| Check | Result |
+|---|---|
+| The two live quality queries run with separate checkpoints | Pass |
+| Live numbers in Redis keep updating | Pass |
+| The web app gets updates over WebSocket | Pass, 1 live client connected |
+| Recommendations are in Redis, including demo user `U-00001` | Pass |
+| The "who may leave" model was trained offline | Pass |
 
-### Spark queries
-- Spark UI (`localhost:4040`) → Structured Streaming tab: `![spark](img/cp2-spark-ui.png)`
+The portal marked this checkpoint as **Proved live**.
 
-| Query | Trigger | Input rows/s | Processed rows/s | Checkpoint dir |
+## Spark queries
+
+Each query starts a new batch every 2 seconds. These numbers are from one batch of each query.
+
+| Query | Events in the batch | Incoming events/s | Batch time | Checkpoint folder |
 |---|---|---|---|---|
-| `q_qoe_cdn_city` | 2 s | | | `/data/checkpoints/q_qoe_cdn_city` |
-| `q_viewers_content` | 2 s | | | `/data/checkpoints/q_viewers_content` |
+| `q_qoe_cdn_city` | 9,855 | 4,925.0 | 702 ms | `/data/checkpoints/q_qoe_cdn_city` |
+| `q_viewers_content` | 9,855 | 4,927.5 | 550 ms | `/data/checkpoints/q_viewers_content` |
 
-### Hot store
+Both batches finished well before the next one was due.
+
+## Live numbers in Redis
+
 ```bash
 docker exec sp-redis redis-cli GET snap:qoe:cdn
-docker exec sp-redis redis-cli HGETALL metrics:stream
-docker exec sp-redis redis-cli GET rec:U-00001
-```
-```
-<paste output: window_start advances between two reads ~2 s apart>
 ```
 
-| Metric (`localhost:8003/metrics`) | Value |
+We read the same server twice, a few seconds apart. The count went up, so the data is live.
+
+| Read | Server | Viewers | Buffering | Heartbeats in this minute |
+|---|---|---|---|---|
+| 1 | `AHM-01` | 3,169 | 0.26% | 16,473 |
+| 2 | `AHM-01` | 3,169 | 0.27% | 17,827 |
+
+The live match `MATCH-FINAL-001` had 42,994 viewers at this time.
+
+## System metrics
+
+| Metric | Value |
 |---|---|
-| `stream_eps` | |
-| `lag` | |
-| `hot_writes_ps` | |
-| `processed_total` | |
+| `stream_eps` | 5,443.3 |
+| `lag` | 8,876 |
+| `hot_writes_ps` | 11,757 |
+| `processed_total` | 35,836,990 |
 
-### NOC
-- Live tiles moving: `![noc](img/cp2-noc.png)`
+`hot_writes_ps` counts all Redis commands per second, both reads and writes.
 
-## Notes for the reviewer
-<!-- Anything partial, known gaps, or deviations with their approved Issue number. -->
+## AI models
+
+| Model | Details |
+|---|---|
+| Recommendations (ALS) | 50 titles for each of the 10,000 most active users |
+| Who may leave (LightGBM) | Trained on 219,061 rows and tested on 59,121 rows. AUC is 0.71 |
+
+Both models were trained on simulated data.

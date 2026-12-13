@@ -172,7 +172,7 @@ class Collector:
             "ts": utc_now(),
             "sim_eps": num(sim, "sim_eps"),
             "kafka_eps": kafka_eps,
-            "stream_eps": num(stream, "processed_rps"),
+            "stream_eps": num(stream, "input_rps"),
             "partitions": partitions,
             "lag": sum(known_lags) if known_lags else None,
             "lag_by_consumer": lag_by_consumer,
@@ -241,31 +241,23 @@ class Beacon:
         }
 
     def _headers(self) -> dict:
-        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {BEACON_KEY}"}
-        if SAARTHI_APIKEY:
-            headers["X-API-Key"] = SAARTHI_APIKEY
-        return headers
+        return {"Content-Type": "application/json", "apikey": SAARTHI_APIKEY}
 
     def _read_summary(self) -> dict:
         # Same thread-safe client the collector uses; hgetall is a single blocking call.
         return self.collector.redis.hgetall(SUMMARY_KEY)
 
     def build_payload(self, summary: dict) -> dict:
-        metrics = {k: num(summary, k) for k in BEACON_NUMERIC_FIELDS}
-        metrics["dq_checks"] = summary.get("dq_checks")
-        c = self.collector
+        metrics = {k: v for k in BEACON_NUMERIC_FIELDS if (v := num(summary, k)) is not None}
+        dq = summary.get("dq_checks")
+        if dq:
+            metrics["dq_checks"] = int(dq.split("/")[0])
         return {
-            "hack_id": HACK_ID or None,
-            "team_id": TEAM_ID or None,
-            "service": "ops",
-            "ts": utc_now(),
-            "summary_ts": summary.get("ts"),
-            "health": {
-                "status": "ok" if c.kafka_ok and c.redis_ok else "degraded",
-                "kafka": c.kafka_ok,
-                "redis": c.redis_ok,
-            },
-            "metrics": metrics,
+            "action": "hack_beacon",
+            "hack": int(HACK_ID),
+            "team": int(TEAM_ID),
+            "key": BEACON_KEY,
+            "m": metrics,
         }
 
     async def send_once(self, client: httpx.AsyncClient) -> None:
@@ -283,7 +275,7 @@ class Beacon:
         except httpx.HTTPError as exc:
             # Class name only: exception text can echo the request (URL/headers).
             ok, self.last_status = False, f"error:{type(exc).__name__}"
-        self.last_ts = payload["ts"]
+        self.last_ts = utc_now()
         if ok:
             self.sent_ok += 1
         else:
