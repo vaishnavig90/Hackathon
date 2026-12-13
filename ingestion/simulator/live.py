@@ -6,13 +6,13 @@ All session state is mutated on the asyncio loop thread only; the Kafka consumer
 messages over through a queue.
 """
 from __future__ import annotations
-
+import time
 import asyncio
 import logging
 import queue
 import random
 import threading
-import time
+
 
 import orjson
 import redis
